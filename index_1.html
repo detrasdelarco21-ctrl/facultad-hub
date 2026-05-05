@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facultad Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --bg2: #ffffff;
+    --bg3: #eeede9;
+    --bg-info: #e6f1fb;
+    --bg-danger: #fcebeb;
+    --bg-success: #eaf3de;
+    --bg-warning: #faeeda;
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --text3: #888780;
+    --text-info: #185fa5;
+    --text-danger: #a32d2d;
+    --text-success: #27500a;
+    --text-warning: #633806;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --border-info: #b5d4f4;
+    --border-success: #c0dd97;
+    --border-warning: #fac775;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --accent: #378ADD;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  .app { display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px; min-width: 220px;
+    background: var(--bg2);
+    border-right: 0.5px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 1.5rem 0;
+    position: fixed; top: 0; left: 0; height: 100vh;
+    z-index: 10;
+  }
+  .logo { padding: 0 1.25rem 1.5rem; border-bottom: 0.5px solid var(--border); }
+  .logo-t { font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.07em; }
+  .logo-s { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .nav { flex: 1; padding: 0.75rem 0; }
+  .ni {
+    display: flex; align-items: center; gap: 9px;
+    padding: 9px 1.25rem; cursor: pointer;
+    font-size: 13px; color: var(--text2);
+    border-left: 2px solid transparent;
+    transition: all 0.15s; text-decoration: none;
+  }
+  .ni:hover { background: var(--bg3); color: var(--text); }
+  .ni.active { color: var(--text-info); border-left-color: var(--accent); background: var(--bg-info); font-weight: 500; }
+  .nbadge { margin-left: auto; background: var(--bg-danger); color: var(--text-danger); font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 99px; }
+
+  /* MAIN */
+  .main { flex: 1; margin-left: 220px; display: flex; flex-direction: column; min-height: 100vh; }
+  .topbar {
+    background: var(--bg2); border-bottom: 0.5px solid var(--border);
+    padding: 0.9rem 1.5rem; display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 5;
+  }
+  .topbar-t { font-size: 15px; font-weight: 500; }
+  .topbar-d { font-size: 11px; color: var(--text3); font-family: 'Space Mono', monospace; }
+  .abtn {
+    background: var(--bg-info); color: var(--text-info);
+    border: 0.5px solid var(--border-info);
+    padding: 6px 14px; border-radius: var(--radius);
+    font-size: 12px; font-weight: 500; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: opacity 0.15s;
+  }
+  .abtn:hover { opacity: 0.8; }
+  .content { flex: 1; padding: 1.5rem; }
+  .sec { display: none; } .sec.active { display: block; }
+
+  /* STATS */
+  .stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 1.5rem; }
+  .sc { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+  .sl { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+  .sv { font-size: 22px; font-weight: 500; font-family: 'Space Mono', monospace; }
+  .sv.blue{color:#378ADD}.sv.amber{color:#BA7517}.sv.red{color:#E24B4A}.sv.green{color:#639922}
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .panel { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; }
+  .pt { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--text3); margin-bottom: 1rem; }
+
+  /* ITEMS */
+  .ti { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid var(--border); }
+  .ti:last-child { border-bottom: none; }
+  .chk { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--border2); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; transition: all .15s; background: transparent; }
+  .chk.done { background: #639922; border-color: #639922; }
+  .tt { font-size: 13px; line-height: 1.4; } .tt.done { text-decoration: line-through; color: var(--text3); }
+  .tdue { font-size: 11px; color: var(--text-danger); margin-top: 2px; } .tdue.ok { color: var(--text3); }
+  .di { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid var(--border); cursor: pointer; transition: opacity .15s; }
+  .di:last-child { border-bottom: none; } .di:hover { opacity: 0.7; }
+  .dicon { width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .dicon.pdf{background:#FAECE7;color:#993C1D}.dicon.word{background:#E6F1FB;color:#185FA5}.dicon.link{background:#EAF3DE;color:#3B6D11}.dicon.wa{background:#E1F5EE;color:#0F6E56}
+  .dn { font-size: 13px; font-weight: 500; } .dm { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+  /* DOCS */
+  .sbr { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 9px 14px; font-size: 13px; width: 100%; font-family: 'DM Sans', sans-serif; color: var(--text); margin-bottom: 1rem; outline: none; }
+  .sbr:focus { border-color: var(--accent); }
+  .fr { display: flex; gap: 8px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .fb { padding: 4px 12px; border-radius: 99px; font-size: 12px; border: 0.5px solid var(--border); cursor: pointer; background: var(--bg2); color: var(--text2); font-family: 'DM Sans', sans-serif; transition: all .15s; }
+  .fb.active { background: var(--bg-info); color: var(--text-info); border-color: var(--border-info); }
+  .fb:hover:not(.active) { background: var(--bg3); }
+  .dg { display: grid; grid-template-columns: repeat(auto-fill,minmax(175px,1fr)); gap: 12px; }
+  .dc { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem; cursor: pointer; transition: border-color .15s; }
+  .dc:hover { border-color: var(--border2); }
+  .dci { width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+  .dcn { font-size: 13px; font-weight: 500; margin-bottom: 4px; line-height: 1.3; } .dcm { font-size: 11px; color: var(--text3); }
+  .tag { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 99px; font-weight: 500; margin-right: 5px; margin-top: 6px; }
+  .tr{background:#FCEBEB;color:#A32D2D}.tb{background:#E6F1FB;color:#185FA5}.tp{background:#EEEDFE;color:#3C3489}.ta{background:#FAEEDA;color:#854F0B}.tg{background:#EAF3DE;color:#3B6D11}
+  .uzn { border: 1.5px dashed var(--border2); border-radius: var(--radius-lg); padding: 2rem; text-align: center; cursor: pointer; margin-bottom: 1rem; color: var(--text3); font-size: 13px; transition: all .15s; }
+  .uzn:hover { border-color: var(--accent); color: var(--text-info); }
+
+  /* CALENDAR */
+  .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; margin-top: 1rem; }
+  .cdh { text-align: center; font-size: 11px; color: var(--text3); font-weight: 500; padding: 4px 0; text-transform: uppercase; letter-spacing: .06em; }
+  .cd { min-height: 74px; background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 6px; cursor: pointer; transition: border-color .15s; }
+  .cd:hover { border-color: var(--border2); } .cd.today { border-color: var(--accent); border-width: 1.5px; } .cd.empty { background: transparent; border-color: transparent; }
+  .cn { font-size: 12px; font-weight: 500; margin-bottom: 4px; font-family: 'Space Mono', monospace; } .cd.today .cn { color: var(--accent); }
+  .ce { font-size: 10px; padding: 2px 5px; border-radius: 3px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ep{background:#FAECE7;color:#993C1D}.ee{background:#EEEDFE;color:#3C3489}.ec{background:#E6F1FB;color:#185FA5}
+
+  /* TASKS */
+  .tf { display: flex; align-items: flex-start; gap: 12px; background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1rem; margin-bottom: 8px; }
+  .tfc { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--border2); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; transition: all .15s; background: transparent; }
+  .tfc.done { background: #639922; border-color: #639922; }
+  .tfn { font-size: 14px; font-weight: 500; } .tfn.done { text-decoration: line-through; color: var(--text3); }
+  .tfs { font-size: 12px; color: var(--text2); margin-top: 3px; }
+  .sh { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; font-weight: 500; margin: 1.25rem 0 .75rem; }
+
+  /* DOC DETAIL */
+  .back-btn { display: flex; align-items: center; gap: 6px; color: var(--text2); font-size: 12px; cursor: pointer; margin-bottom: 1rem; padding: 5px 0; }
+  .back-btn:hover { color: var(--text); }
+  .doc-detail { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+  .doc-ai-tabs { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .dat { padding: 6px 14px; border-radius: 99px; font-size: 12px; border: 0.5px solid var(--border); cursor: pointer; background: var(--bg2); color: var(--text2); font-family: 'DM Sans', sans-serif; transition: all .15s; font-weight: 500; }
+  .dat.active { background: var(--bg-info); color: var(--text-info); border-color: var(--border-info); }
+  .ai-box { background: var(--bg3); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem; margin-top: .75rem; font-size: 13px; line-height: 1.75; color: var(--text); min-height: 60px; }
+  .ai-loading { color: var(--text3); font-size: 12px; display: flex; align-items: center; gap: 8px; }
+  .dot-anim { display: inline-flex; gap: 3px; }
+  .dot-anim span { width: 5px; height: 5px; border-radius: 50%; background: var(--text3); animation: blink 1.2s infinite; }
+  .dot-anim span:nth-child(2){animation-delay:.2s}.dot-anim span:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+  .quiz-opt { display: block; width: 100%; text-align: left; padding: 9px 13px; border: 0.5px solid var(--border); border-radius: var(--radius); font-size: 13px; font-family: 'DM Sans', sans-serif; background: var(--bg2); color: var(--text); cursor: pointer; margin-bottom: 7px; transition: all .15s; }
+  .quiz-opt:hover:not([disabled]) { background: var(--bg3); }
+  .quiz-opt.correct { background: #EAF3DE; border-color: #639922; color: #27500A; }
+  .quiz-opt.wrong { background: #FCEBEB; border-color: #E24B4A; color: #791F1F; }
+  .score-bar { height: 6px; border-radius: 99px; background: var(--bg3); margin: 8px 0; }
+  .score-fill { height: 100%; border-radius: 99px; background: #639922; transition: width .4s; }
+
+  /* WHATSAPP */
+  .wa-step { display: flex; align-items: flex-start; gap: 12px; padding: 10px; background: var(--bg3); border-radius: var(--radius); margin-bottom: 8px; }
+  .wa-num { font-size: 11px; color: var(--text3); width: 22px; flex-shrink: 0; font-weight: 600; margin-top: 1px; font-family: 'Space Mono', monospace; }
+  .wa-txt { font-size: 13px; line-height: 1.6; }
+  .wa-banner { background: #E1F5EE; border: 0.5px solid #9FE1CB; border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 12px; }
+  .wa-bt { font-size: 13px; color: #085041; }
+  .warn-box { background: #FAEEDA; border: 0.5px solid #FAC775; border-radius: var(--radius); padding: .75rem 1rem; font-size: 12px; color: #633806; margin: .75rem 0; line-height: 1.6; }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); align-items: center; justify-content: center; z-index: 100; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--bg2); border-radius: var(--radius-lg); border: 0.5px solid var(--border); padding: 1.5rem; width: 380px; max-width: 92vw; max-height: 88vh; overflow-y: auto; }
+  .mt { font-size: 15px; font-weight: 500; margin-bottom: 1.25rem; }
+  .fg { margin-bottom: .9rem; }
+  .fl { font-size: 12px; color: var(--text2); margin-bottom: 5px; display: block; }
+  .fi, .fsel { width: 100%; padding: 8px 12px; border: 0.5px solid var(--border); border-radius: var(--radius); font-size: 13px; font-family: 'DM Sans', sans-serif; background: var(--bg3); color: var(--text); outline: none; }
+  .fi:focus, .fsel:focus { border-color: var(--accent); }
+  textarea.fi { resize: vertical; min-height: 70px; }
+  .ma { display: flex; gap: 8px; margin-top: 1.25rem; justify-content: flex-end; }
+  .bcn { padding: 7px 14px; border-radius: var(--radius); border: 0.5px solid var(--border); background: transparent; color: var(--text2); font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .bsv { padding: 7px 14px; border-radius: var(--radius); border: 0.5px solid var(--border-info); background: var(--bg-info); color: var(--text-info); font-size: 12px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+
+  /* RESPONSIVE */
+  @media(max-width:768px){
+    .sidebar{width:100%;height:auto;position:relative;flex-direction:row;flex-wrap:wrap;padding:.5rem}
+    .logo{padding:.5rem;border-bottom:none;border-right:0.5px solid var(--border)}
+    .nav{display:flex;padding:0;gap:2px;flex-wrap:wrap}
+    .ni{padding:6px 10px;font-size:12px;border-left:none;border-bottom:2px solid transparent}
+    .ni.active{border-left:none;border-bottom-color:var(--accent)}
+    .main{margin-left:0}
+    .stats-row{grid-template-columns:repeat(2,1fr)}
+    .two-col{grid-template-columns:1fr}
+    .app{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-t">FACULTAD HUB</div>
+    <div class="logo-s">con IA integrada</div>
+  </div>
+  <nav class="nav">
+    <div class="ni active" onclick="goTo('dashboard',this)">◈ Dashboard</div>
+    <div class="ni" onclick="goTo('docs',this)">⊞ Documentos <span class="nbadge" id="bdocs">5</span></div>
+    <div class="ni" onclick="goTo('calendar',this)">▦ Calendario</div>
+    <div class="ni" onclick="goTo('tasks',this)">◉ Tareas <span class="nbadge" id="btasks">3</span></div>
+    <div class="ni" onclick="goTo('whatsapp',this)">◎ WhatsApp</div>
+  </nav>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-t" id="pt">Dashboard</div>
+      <div class="topbar-d" id="pd"></div>
+    </div>
+    <button class="abtn" id="topbtn" onclick="openAddModal()">+ Agregar</button>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="sec active" id="s-dashboard">
+      <div class="stats-row">
+        <div class="sc"><div class="sl">Documentos</div><div class="sv blue" id="st-docs">5</div></div>
+        <div class="sc"><div class="sl">Tareas pendientes</div><div class="sv amber" id="st-tasks">3</div></div>
+        <div class="sc"><div class="sl">Próx. parcial</div><div class="sv red" id="st-parcial">—</div></div>
+        <div class="sc"><div class="sl">Entregas esta sem.</div><div class="sv green" id="st-ent">1</div></div>
+      </div>
+      <div class="two-col">
+        <div class="panel"><div class="pt">Tareas próximas</div><div id="dash-tasks"></div></div>
+        <div class="panel"><div class="pt">Documentos recientes</div><div id="dash-docs"></div></div>
+      </div>
+    </div>
+
+    <!-- DOCS -->
+    <div class="sec" id="s-docs">
+      <div id="doc-detail-view" style="display:none"></div>
+      <div id="doc-list-view">
+        <div class="wa-banner">
+          <span style="font-size:20px">✦</span>
+          <div class="wa-bt"><strong>IA activa:</strong> Hacé click en cualquier documento para obtener resumen automático y quiz de estudio.</div>
+        </div>
+        <input class="sbr" type="text" placeholder="Buscar documentos..." id="doc-search" oninput="renderDocs()">
+        <div class="fr">
+          <button class="fb active" onclick="setFilter('todos',this)">Todos</button>
+          <button class="fb" onclick="setFilter('PDF',this)">PDF</button>
+          <button class="fb" onclick="setFilter('Word',this)">Word</button>
+          <button class="fb" onclick="setFilter('Link',this)">Links</button>
+          <button class="fb" onclick="setFilter('WhatsApp',this)">WhatsApp</button>
+        </div>
+        <div class="uzn" onclick="uploadDoc()">
+          <div style="font-size:22px;margin-bottom:6px">⊕</div>
+          <div>Subir archivo</div>
+          <div style="font-size:11px;margin-top:4px">Hacé click para agregar un documento</div>
+        </div>
+        <div class="dg" id="docs-grid"></div>
+      </div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="sec" id="s-calendar">
+      <div class="panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">
+          <button class="bcn" onclick="prevMonth()" style="font-size:16px">‹</button>
+          <div style="font-weight:500;font-size:14px;font-family:'Space Mono',monospace" id="cal-lbl"></div>
+          <button class="bcn" onclick="nextMonth()" style="font-size:16px">›</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div style="display:flex;gap:1rem;margin-top:1rem;font-size:11px;flex-wrap:wrap">
+          <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#FAECE7;margin-right:4px"></span>Parcial</span>
+          <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#EEEDFE;margin-right:4px"></span>Entrega</span>
+          <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#E6F1FB;margin-right:4px"></span>Clase/otro</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TASKS -->
+    <div class="sec" id="s-tasks"><div id="tasks-list"></div></div>
+
+    <!-- WHATSAPP -->
+    <div class="sec" id="s-whatsapp">
+      <div class="panel" style="margin-bottom:1rem">
+        <div class="pt">Cómo conectar WhatsApp — guía paso a paso</div>
+        <div style="font-size:13px;color:var(--text2);margin-bottom:1rem;line-height:1.7">
+          WhatsApp no tiene API oficial. La forma más estable es usar <strong>Make (ex-Integromat)</strong> como puente entre WhatsApp y Google Drive.
+        </div>
+        <div class="warn-box">⚠ Esta integración usa conectores no oficiales. Funciona bien pero puede requerir reconfiguración ocasional.</div>
+        <div style="font-size:12px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin:1rem 0 .65rem">Paso a paso</div>
+        <div class="wa-step"><div class="wa-num">01</div><div class="wa-txt"><strong>Creá una cuenta gratis en Make.com</strong><br>Entrá a make.com y registrate. El plan gratuito alcanza para uso personal (1.000 operaciones/mes).</div></div>
+        <div class="wa-step"><div class="wa-num">02</div><div class="wa-txt"><strong>Creá un escenario nuevo</strong><br>Hacé click en "Create a new scenario". Este escenario va a ser el flujo automatizado.</div></div>
+        <div class="wa-step"><div class="wa-num">03</div><div class="wa-txt"><strong>Conectá WhatsApp como trigger</strong><br>Buscá el módulo "WhatsApp Business" o usá "Webhooks" como alternativa. Conectá tu número y elegí "Watch Messages".</div></div>
+        <div class="wa-step"><div class="wa-num">04</div><div class="wa-txt"><strong>Filtrar por grupo y tipo de archivo</strong><br>Agregá un filtro: que el mensaje venga de tu grupo de la facultad Y que tenga un archivo adjunto (PDF, imagen, Word).</div></div>
+        <div class="wa-step"><div class="wa-num">05</div><div class="wa-txt"><strong>Conectá Google Drive como destino</strong><br>Agregá un módulo de Google Drive → "Upload a File". Autenticá tu cuenta y elegí la carpeta de destino.</div></div>
+        <div class="wa-step"><div class="wa-num">06</div><div class="wa-txt"><strong>Activá el escenario</strong><br>Guardá y activá. Cada vez que alguien mande un archivo al grupo, Make lo sube a Drive automáticamente.</div></div>
+        <div class="wa-step"><div class="wa-num">07</div><div class="wa-txt"><strong>Alternativa más simple: Zapier</strong><br>Si Make te parece complejo, Zapier tiene una interfaz más sencilla. El plan gratis permite 100 tareas/mes.</div></div>
+        <div style="margin-top:1rem;display:flex;gap:8px;flex-wrap:wrap">
+          <a href="https://make.com" target="_blank" class="bsv" style="text-decoration:none;display:inline-block">Ir a Make.com ↗</a>
+          <a href="https://zapier.com" target="_blank" class="bcn" style="text-decoration:none;display:inline-block">Ir a Zapier ↗</a>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="pt">Subida manual desde WhatsApp</div>
+        <div style="font-size:13px;color:var(--text2);margin-bottom:.75rem">Descargá el archivo de WhatsApp y subilo acá directamente.</div>
+        <div class="uzn" onclick="uploadFromWA()">
+          <div style="font-size:22px;margin-bottom:5px">📎</div>
+          <div>Subir archivo de WhatsApp</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="mt" id="modal-title">Agregar</div>
+    <div id="modal-body"></div>
+    <div class="ma">
+      <button class="bcn" onclick="closeModal()">Cancelar</button>
+      <button class="bsv" onclick="saveModal()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const today = new Date();
+let curSec = 'dashboard';
+let calYear = today.getFullYear(), calMonth = today.getMonth();
+let docFilter = 'todos';
+let modalType = '';
+let activeDocId = null;
+let quizData = null;
+let quizAnswered = [];
+let quizScore = 0;
+
+const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+// Datos iniciales guardados en localStorage para persistencia
+function loadData() {
+  try {
+    const d = localStorage.getItem('fhub_docs');
+    const t = localStorage.getItem('fhub_tasks');
+    const e = localStorage.getItem('fhub_events');
+    return {
+      docs: d ? JSON.parse(d) : defaultDocs(),
+      tasks: t ? JSON.parse(t) : defaultTasks(),
+      events: e ? JSON.parse(e) : defaultEvents()
+    };
+  } catch(err) {
+    return { docs: defaultDocs(), tasks: defaultTasks(), events: defaultEvents() };
+  }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem('fhub_docs', JSON.stringify(docs));
+    localStorage.setItem('fhub_tasks', JSON.stringify(tasks));
+    localStorage.setItem('fhub_events', JSON.stringify(events));
+  } catch(err) {}
+}
+
+function defaultDocs() {
+  return [
+    {id:1,name:'Resumen Análisis Mat. II',type:'PDF',materia:'Análisis',date:'2 may',source:'Google Drive',desc:'Resumen completo de los temas de Análisis Matemático II: límites, derivadas e integrales.'},
+    {id:2,name:'TP Nro 3 - Física',type:'PDF',materia:'Física',date:'1 may',source:'WhatsApp',desc:'Trabajo práctico número 3 sobre cinemática y dinámica.'},
+    {id:3,name:'Bibliografía Algoritmos',type:'Word',materia:'Algoritmos',date:'30 abr',source:'Portal',desc:'Lista de bibliografía recomendada para Algoritmos y Estructuras de Datos.'},
+    {id:4,name:'Guía de ejercicios',type:'PDF',materia:'Álgebra',date:'28 abr',source:'WhatsApp',desc:'Guía de ejercicios de álgebra lineal: vectores, matrices y sistemas de ecuaciones.'},
+    {id:5,name:'Campus virtual',type:'Link',materia:'General',date:'—',source:'Manual',desc:'Acceso al campus virtual de la facultad con todos los recursos de cada materia.'},
+  ];
+}
+
+function defaultTasks() {
+  return [
+    {id:1,name:'Entregar TP3 de Física',sub:'Física · Entrega',due:'8 may',urgent:true,done:false},
+    {id:2,name:'Estudiar parcial Análisis',sub:'Análisis Mat. II · Parcial',due:'16 may',urgent:false,done:false},
+    {id:3,name:'Hacer ejercicios prácticos',sub:'Álgebra',due:'12 may',urgent:false,done:false},
+    {id:4,name:'Leer bibliografía cap. 3',sub:'Algoritmos',due:'5 may',urgent:false,done:true},
+  ];
+}
+
+function defaultEvents() {
+  const m = today.getMonth(), y = today.getFullYear();
+  return [
+    {day:8,month:m,year:y,label:'TP3 Física',type:'entrega'},
+    {day:16,month:m,year:y,label:'Parcial Análisis',type:'parcial'},
+    {day:23,month:m,year:y,label:'Parcial Álgebra',type:'parcial'},
+    {day:12,month:m,year:y,label:'Entrega TP',type:'entrega'},
+    {day:6,month:m,year:y,label:'Clase extra',type:'clase'},
+  ];
+}
+
+let { docs, tasks, events } = loadData();
+
+function goTo(sec, el) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
+  document.getElementById('s-' + sec).classList.add('active');
+  el.classList.add('active');
+  curSec = sec;
+  const titles = {dashboard:'Dashboard',docs:'Documentos',calendar:'Calendario',tasks:'Tareas',whatsapp:'WhatsApp'};
+  document.getElementById('pt').textContent = titles[sec];
+  const adds = {dashboard:'+ Agregar',docs:'+ Documento',calendar:'+ Evento',tasks:'+ Tarea',whatsapp:'+ Agregar'};
+  document.getElementById('topbtn').textContent = adds[sec];
+  if (sec === 'calendar') renderCalendar();
+  if (sec === 'docs') { renderDocs(); document.getElementById('doc-detail-view').style.display='none'; document.getElementById('doc-list-view').style.display='block'; }
+  if (sec === 'tasks') renderTasks();
+  if (sec === 'dashboard') renderDashboard();
+}
+
+function setFilter(f, el) {
+  docFilter = f;
+  document.querySelectorAll('.fb').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderDocs();
+}
+
+function renderDashboard() {
+  const pending = tasks.filter(t => !t.done);
+  document.getElementById('st-docs').textContent = docs.length;
+  document.getElementById('st-tasks').textContent = pending.length;
+  const pars = events.filter(e => e.type === 'parcial');
+  if (pars.length) {
+    const nx = pars.reduce((a,b) => new Date(a.year,a.month,a.day) < new Date(b.year,b.month,b.day) ? a : b);
+    const diff = Math.round((new Date(nx.year,nx.month,nx.day) - today) / 86400000);
+    document.getElementById('st-parcial').textContent = diff > 0 ? diff+'d' : 'Hoy';
+  }
+  const we = new Date(today); we.setDate(today.getDate()+7);
+  const ent = events.filter(e => { const d=new Date(e.year,e.month,e.day); return e.type==='entrega'&&d>=today&&d<=we; });
+  document.getElementById('st-ent').textContent = ent.length;
+  const dt = document.getElementById('dash-tasks');
+  dt.innerHTML = '';
+  pending.slice(0,4).forEach(t => {
+    dt.innerHTML += `<div class="ti"><div class="chk ${t.done?'done':''}" onclick="toggleTask(${t.id})"></div><div><div class="tt ${t.done?'done':''}">${t.name}</div><div class="tdue ${t.urgent?'':'ok'}">${t.due}</div></div></div>`;
+  });
+  if (!pending.length) dt.innerHTML = '<div style="font-size:12px;color:var(--text3);padding:1rem 0;text-align:center">Sin tareas pendientes 🎉</div>';
+  const dd = document.getElementById('dash-docs');
+  dd.innerHTML = '';
+  docs.slice(0,4).forEach(d => {
+    const tc = d.type==='PDF'?'pdf':d.type==='Word'?'word':d.type==='Link'?'link':'wa';
+    const lbl = d.type==='PDF'?'PDF':d.type==='Word'?'DOC':d.type==='Link'?'URL':'WA';
+    dd.innerHTML += `<div class="di" onclick="openDoc(${d.id})"><div class="dicon ${tc}">${lbl}</div><div><div class="dn">${d.name}</div><div class="dm">${d.materia} · ${d.date}</div></div></div>`;
+  });
+}
+
+function renderDocs() {
+  const q = (document.getElementById('doc-search').value||'').toLowerCase();
+  const filtered = docs.filter(d => {
+    const mf = docFilter==='todos'||d.type===docFilter||(docFilter==='WhatsApp'&&d.source==='WhatsApp');
+    const mq = !q||d.name.toLowerCase().includes(q)||d.materia.toLowerCase().includes(q);
+    return mf && mq;
+  });
+  const grid = document.getElementById('docs-grid');
+  grid.innerHTML = '';
+  if (!filtered.length) { grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--text3);font-size:13px">No se encontraron documentos</div>'; return; }
+  filtered.forEach(d => {
+    const tc = d.type==='PDF'?'pdf':d.type==='Word'?'word':d.type==='Link'?'link':'wa';
+    const lbl = d.type==='PDF'?'PDF':d.type==='Word'?'DOC':d.type==='Link'?'URL':'WA';
+    const sc = d.source==='WhatsApp'?'tb':d.source==='Google Drive'?'tp':'ta';
+    grid.innerHTML += `<div class="dc" onclick="openDoc(${d.id})">
+      <div class="dci ${tc}" style="margin-bottom:10px">${lbl}</div>
+      <div style="font-size:13px;font-weight:500;margin-bottom:4px;line-height:1.3">${d.name}</div>
+      <div style="font-size:11px;color:var(--text3)">${d.materia} · ${d.date}</div>
+      <div><span class="tag ${sc}">${d.source}</span></div>
+      <div style="margin-top:8px;font-size:11px;color:var(--text-info)">✦ Resumen con IA</div>
+    </div>`;
+  });
+  document.getElementById('bdocs').textContent = docs.length;
+}
+
+function openDoc(id) {
+  const doc = docs.find(d => d.id === id);
+  if (!doc) return;
+  activeDocId = id;
+  quizData = null; quizAnswered = []; quizScore = 0;
+  document.getElementById('doc-list-view').style.display = 'none';
+  const dv = document.getElementById('doc-detail-view');
+  dv.style.display = 'block';
+  const tc = doc.type==='PDF'?'pdf':doc.type==='Word'?'word':doc.type==='Link'?'link':'wa';
+  const lbl = doc.type==='PDF'?'PDF':doc.type==='Word'?'DOC':doc.type==='Link'?'URL':'WA';
+  dv.innerHTML = `
+    <div class="back-btn" onclick="closeDoc()">← Volver a documentos</div>
+    <div class="doc-detail">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:.75rem">
+        <div class="dci ${tc}" style="margin-bottom:0">${lbl}</div>
+        <div>
+          <div style="font-size:14px;font-weight:500">${doc.name}</div>
+          <div style="font-size:12px;color:var(--text3)">${doc.materia} · ${doc.date} · ${doc.source}</div>
+        </div>
+      </div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:1rem;line-height:1.6">${doc.desc}</div>
+      <div class="doc-ai-tabs">
+        <button class="dat active" id="tab-resumen" onclick="switchAiTab('resumen')">✦ Resumen IA</button>
+        <button class="dat" id="tab-quiz" onclick="switchAiTab('quiz')">◉ Quiz multiple choice</button>
+        <button class="dat" id="tab-tips" onclick="switchAiTab('tips')">◈ Puntos clave</button>
+      </div>
+      <div id="ai-content-area"></div>
+    </div>`;
+  loadAiContent(doc, 'resumen');
+}
+
+function closeDoc() {
+  document.getElementById('doc-detail-view').style.display = 'none';
+  document.getElementById('doc-list-view').style.display = 'block';
+}
+
+function switchAiTab(tab) {
+  document.querySelectorAll('.dat').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  const doc = docs.find(d => d.id === activeDocId);
+  if (doc) loadAiContent(doc, tab);
+}
+
+async function loadAiContent(doc, tab) {
+  const area = document.getElementById('ai-content-area');
+  area.innerHTML = `<div class="ai-box"><div class="ai-loading">Generando con IA <div class="dot-anim"><span></span><span></span><span></span></div></div></div>`;
+  let prompt = '';
+  if (tab === 'resumen') {
+    prompt = `Sos un asistente académico universitario argentino. El estudiante tiene un documento llamado "${doc.name}" de la materia ${doc.materia}. Descripción: "${doc.desc}". Generá un resumen claro y conciso de máximo 180 palabras en español. Sin encabezados, sin asteriscos, solo texto fluido y útil para estudiar.`;
+  } else if (tab === 'quiz') {
+    prompt = `Sos un asistente académico. Generá EXACTAMENTE 4 preguntas de multiple choice sobre el documento "${doc.name}" de ${doc.materia} (descripción: "${doc.desc}"). Respondé SOLO con un JSON válido sin ningún texto extra, sin backticks, en este formato exacto: [{"pregunta":"...","opciones":["A. ...","B. ...","C. ...","D. ..."],"correcta":0}]. El campo "correcta" es el índice (0-3) de la opción correcta.`;
+  } else {
+    prompt = `Sos un asistente académico universitario argentino. Para el documento "${doc.name}" de ${doc.materia} (descripción: "${doc.desc}"), listá exactamente 5 puntos clave que el estudiante debe recordar para el parcial. Formato: una oración concisa por punto, comenzando con número y punto (1. 2. etc). Solo texto, sin asteriscos, sin encabezados.`;
+  }
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })
+    });
+    const data = await res.json();
+    const text = data.content?.map(i => i.text||'').join('').trim();
+    if (!text) { area.innerHTML = '<div class="ai-box" style="color:var(--text-danger)">Error al generar. Intentá de nuevo.</div>'; return; }
+    if (tab === 'resumen') {
+      area.innerHTML = `<div class="ai-box">${text}</div>`;
+    } else if (tab === 'quiz') {
+      try {
+        const clean = text.replace(/```json|```/g,'').trim();
+        quizData = JSON.parse(clean);
+        quizAnswered = new Array(quizData.length).fill(null);
+        quizScore = 0;
+        renderQuiz(area);
+      } catch(e) {
+        area.innerHTML = `<div class="ai-box">${text}</div>`;
+      }
+    } else {
+      const lines = text.split('\n').filter(l => l.trim());
+      let html = '<div class="ai-box" style="padding:0">';
+      lines.forEach((l,i) => {
+        html += `<div style="padding:9px 1rem;border-bottom:${i<lines.length-1?'0.5px solid var(--border)':'none'};font-size:13px;line-height:1.5">${l.trim()}</div>`;
+      });
+      html += '</div>';
+      area.innerHTML = html;
+    }
+  } catch(e) {
+    area.innerHTML = '<div class="ai-box" style="color:var(--text-danger)">Error de conexión. Verificá tu internet.</div>';
+  }
+}
+
+function renderQuiz(area) {
+  if (!quizData || !quizData.length) { area.innerHTML = '<div class="ai-box">No se pudo generar el quiz.</div>'; return; }
+  const answered = quizAnswered.filter(a => a !== null).length;
+  const total = quizData.length;
+  let html = `<div style="display:flex;align-items:center;justify-content:space-between;margin:0.5rem 0 0.25rem">
+    <div style="font-size:12px;color:var(--text2)">${answered}/${total} respondidas</div>
+    <div style="font-size:12px;color:#27500A">Correctas: ${quizScore}/${total}</div>
+  </div>
+  <div class="score-bar"><div class="score-fill" style="width:${Math.round(answered/total*100)}%"></div></div>`;
+  quizData.forEach((q, qi) => {
+    html += `<div style="margin-top:1rem;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1rem">
+      <div style="font-size:13px;font-weight:500;margin-bottom:.75rem">${qi+1}. ${q.pregunta}</div>`;
+    q.opciones.forEach((op, oi) => {
+      let cls = 'quiz-opt';
+      if (quizAnswered[qi] !== null) {
+        if (oi === q.correcta) cls += ' correct';
+        else if (oi === quizAnswered[qi] && oi !== q.correcta) cls += ' wrong';
+      }
+      const disabled = quizAnswered[qi] !== null ? 'disabled' : '';
+      html += `<button class="${cls}" ${disabled} onclick="answerQuiz(${qi},${oi})">${op}</button>`;
+    });
+    if (quizAnswered[qi] !== null) {
+      const ok = quizAnswered[qi] === q.correcta;
+      html += `<div style="font-size:12px;margin-top:4px;color:${ok?'#27500A':'#791F1F'}">${ok?'✓ Correcto':'✗ Incorrecto — correcta: '+q.opciones[q.correcta]}</div>`;
+    }
+    html += '</div>';
+  });
+  if (answered === total) {
+    html += `<div style="margin-top:1rem;background:${quizScore===total?'#EAF3DE':'#FAEEDA'};border-radius:var(--radius-lg);padding:1rem;text-align:center">
+      <div style="font-size:16px;font-weight:500;color:${quizScore===total?'#27500A':'#633806'}">${quizScore===total?'¡Perfecto!':'Resultado: '+quizScore+'/'+total}</div>
+      <div style="font-size:12px;margin-top:4px;color:${quizScore===total?'#3B6D11':'#854F0B'}">${quizScore===total?'Excelente dominio del tema':'Repasá los conceptos y volvé a intentarlo'}</div>
+      <button class="bsv" style="margin-top:.75rem" onclick="resetQuiz()">Reintentar quiz</button>
+    </div>`;
+  }
+  area.innerHTML = html;
+}
+
+function answerQuiz(qi, oi) {
+  if (quizAnswered[qi] !== null) return;
+  quizAnswered[qi] = oi;
+  if (oi === quizData[qi].correcta) quizScore++;
+  renderQuiz(document.getElementById('ai-content-area'));
+}
+
+function resetQuiz() {
+  quizAnswered = new Array(quizData.length).fill(null);
+  quizScore = 0;
+  renderQuiz(document.getElementById('ai-content-area'));
+}
+
+function renderCalendar() {
+  document.getElementById('cal-lbl').textContent = MONTHS[calMonth] + ' ' + calYear;
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'].forEach(d => { grid.innerHTML += `<div class="cdh">${d}</div>`; });
+  const first = new Date(calYear, calMonth, 1).getDay();
+  const days = new Date(calYear, calMonth+1, 0).getDate();
+  for (let i = 0; i < first; i++) grid.innerHTML += '<div class="cd empty"></div>';
+  for (let d = 1; d <= days; d++) {
+    const isT = d===today.getDate()&&calMonth===today.getMonth()&&calYear===today.getFullYear();
+    const de = events.filter(e => e.day===d&&e.month===calMonth&&e.year===calYear);
+    let evH = de.map(e => `<div class="ce e${e.type[0]}">${e.label}</div>`).join('');
+    grid.innerHTML += `<div class="cd ${isT?'today':''}" onclick="addEventDay(${d})"><div class="cn">${d}</div>${evH}</div>`;
+  }
+}
+
+function prevMonth() { calMonth--; if (calMonth<0){calMonth=11;calYear--;} renderCalendar(); }
+function nextMonth() { calMonth++; if (calMonth>11){calMonth=0;calYear++;} renderCalendar(); }
+
+function renderTasks() {
+  const list = document.getElementById('tasks-list');
+  list.innerHTML = '';
+  const pending = tasks.filter(t => !t.done);
+  const done = tasks.filter(t => t.done);
+  if (pending.length) { list.innerHTML += '<div class="sh">Pendientes</div>'; pending.forEach(t => { list.innerHTML += taskH(t); }); }
+  if (done.length) { list.innerHTML += '<div class="sh">Completadas</div>'; done.forEach(t => { list.innerHTML += taskH(t); }); }
+  if (!tasks.length) list.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--text3);font-size:13px">No hay tareas cargadas aún</div>';
+  document.getElementById('btasks').textContent = pending.length;
+}
+
+function taskH(t) {
+  return `<div class="tf">
+    <div class="tfc ${t.done?'done':''}" onclick="toggleTask(${t.id})"></div>
+    <div style="flex:1">
+      <div class="tfn ${t.done?'done':''}">${t.name}</div>
+      <div class="tfs">${t.sub}</div>
+      <div><span class="tag ${t.urgent?'tr':'tb'}">${t.due}</span>${t.urgent?'<span class="tag tr" style="margin-left:4px">Urgente</span>':''}</div>
+    </div>
+  </div>`;
+}
+
+function toggleTask(id) {
+  const t = tasks.find(t => t.id === id);
+  if (t) t.done = !t.done;
+  saveData();
+  if (curSec === 'tasks') renderTasks(); else renderDashboard();
+}
+
+function openAddModal() {
+  const modal = document.getElementById('modal');
+  const body = document.getElementById('modal-body');
+  const title = document.getElementById('modal-title');
+  modal.classList.add('open');
+  if (curSec === 'docs') {
+    title.textContent = 'Agregar documento'; modalType = 'doc';
+    body.innerHTML = `<div class="fg"><label class="fl">Nombre</label><input class="fi" id="f-name" placeholder="Ej: Resumen Cap. 2"></div>
+    <div class="fg"><label class="fl">Tipo</label><select class="fsel" id="f-type"><option>PDF</option><option>Word</option><option>Link</option></select></div>
+    <div class="fg"><label class="fl">Materia</label><input class="fi" id="f-mat" placeholder="Ej: Física"></div>
+    <div class="fg"><label class="fl">Descripción breve (importante para la IA)</label><textarea class="fi" id="f-desc" placeholder="¿De qué trata? Más detalle = mejor resumen y quiz"></textarea></div>
+    <div class="fg"><label class="fl">Fuente</label><input class="fi" id="f-src" placeholder="Portal, Drive, URL, WhatsApp..."></div>`;
+  } else if (curSec === 'tasks' || curSec === 'dashboard') {
+    title.textContent = 'Nueva tarea'; modalType = 'task';
+    body.innerHTML = `<div class="fg"><label class="fl">Tarea</label><input class="fi" id="f-name" placeholder="Ej: Entregar TP3"></div>
+    <div class="fg"><label class="fl">Materia</label><input class="fi" id="f-mat" placeholder="Ej: Física"></div>
+    <div class="fg"><label class="fl">Fecha límite</label><input class="fi" id="f-due" type="date"></div>
+    <div class="fg"><label class="fl">Tipo</label><select class="fsel" id="f-type"><option>Entrega</option><option>Parcial</option><option>Estudio</option><option>Otro</option></select></div>`;
+  } else if (curSec === 'calendar') {
+    title.textContent = 'Nuevo evento'; modalType = 'event';
+    body.innerHTML = `<div class="fg"><label class="fl">Descripción</label><input class="fi" id="f-name" placeholder="Ej: Parcial Análisis"></div>
+    <div class="fg"><label class="fl">Fecha</label><input class="fi" id="f-due" type="date"></div>
+    <div class="fg"><label class="fl">Tipo</label><select class="fsel" id="f-type"><option value="parcial">Parcial</option><option value="entrega">Entrega</option><option value="clase">Clase/Otro</option></select></div>`;
+  } else {
+    title.textContent = 'Agregar'; modalType = '';
+    body.innerHTML = '<div style="font-size:13px;color:var(--text2)">Andá a Documentos, Tareas o Calendario para agregar contenido.</div>';
+  }
+}
+
+function addEventDay(d) {
+  openAddModal();
+  document.getElementById('modal-title').textContent = 'Nuevo evento — día ' + d;
+  modalType = 'event';
+  document.getElementById('modal-body').innerHTML = `<div class="fg"><label class="fl">Descripción</label><input class="fi" id="f-name" placeholder="Ej: Parcial Análisis"></div>
+  <div class="fg"><label class="fl">Tipo</label><select class="fsel" id="f-type"><option value="parcial">Parcial</option><option value="entrega">Entrega</option><option value="clase">Clase/Otro</option></select></div>`;
+  document.getElementById('modal').dataset.day = d;
+}
+
+function saveModal() {
+  const name = (document.getElementById('f-name')||{}).value;
+  if (!name) { closeModal(); return; }
+  if (modalType === 'doc') {
+    const type = document.getElementById('f-type').value;
+    const mat = (document.getElementById('f-mat')||{}).value || 'General';
+    const desc = (document.getElementById('f-desc')||{}).value || 'Documento de la facultad.';
+    const src = (document.getElementById('f-src')||{}).value || 'Manual';
+    const now = new Date(); const dateStr = now.getDate()+' '+MONTHS[now.getMonth()].substring(0,3).toLowerCase();
+    docs.unshift({id:Date.now(),name,type,materia:mat,date:dateStr,source:src,desc});
+    saveData(); closeModal(); renderDocs();
+  } else if (modalType === 'task') {
+    const mat = (document.getElementById('f-mat')||{}).value || '';
+    const due = (document.getElementById('f-due')||{}).value;
+    const type = (document.getElementById('f-type')||{}).value || 'Otro';
+    const dl = due ? new Date(due+'T12:00').toLocaleDateString('es-AR',{day:'numeric',month:'short'}) : 'Sin fecha';
+    tasks.unshift({id:Date.now(),name,sub:mat+' · '+type,due:dl,urgent:false,done:false});
+    saveData(); closeModal(); renderTasks();
+  } else if (modalType === 'event') {
+    const type = (document.getElementById('f-type')||{}).value || 'clase';
+    const m = document.getElementById('modal');
+    let day, month, year;
+    if (m.dataset.day) { day=parseInt(m.dataset.day); month=calMonth; year=calYear; }
+    else {
+      const due = (document.getElementById('f-due')||{}).value;
+      if (!due) { closeModal(); return; }
+      const dt = new Date(due+'T12:00'); day=dt.getDate(); month=dt.getMonth(); year=dt.getFullYear();
+    }
+    events.push({day,month,year,label:name,type});
+    saveData(); closeModal(); renderCalendar();
+  } else closeModal();
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  document.getElementById('modal').dataset.day = '';
+}
+
+function uploadDoc() {
+  const name = prompt('Nombre del archivo:');
+  if (!name) return;
+  const mat = prompt('Materia:') || 'General';
+  const desc = prompt('Descripción breve (para que la IA genere un buen resumen):') || 'Documento de la facultad.';
+  const now = new Date(); const dateStr = now.getDate()+' '+MONTHS[now.getMonth()].substring(0,3).toLowerCase();
+  docs.unshift({id:Date.now(),name,type:'PDF',materia:mat,date:dateStr,source:'Manual',desc});
+  saveData(); renderDocs();
+}
+
+function uploadFromWA() {
+  const name = prompt('Nombre del archivo de WhatsApp:');
+  if (!name) return;
+  const mat = prompt('Materia:') || 'General';
+  const desc = prompt('Descripción del contenido:') || 'Archivo recibido por WhatsApp.';
+  const now = new Date(); const dateStr = now.getDate()+' '+MONTHS[now.getMonth()].substring(0,3).toLowerCase();
+  docs.unshift({id:Date.now(),name,type:'PDF',materia:mat,date:dateStr,source:'WhatsApp',desc});
+  saveData(); renderDocs();
+}
+
+// Init
+document.getElementById('pd').textContent = today.getDate() + ' de ' + MONTHS[today.getMonth()] + ' ' + today.getFullYear();
+renderDashboard();
+</script>
+</body>
+</html>
